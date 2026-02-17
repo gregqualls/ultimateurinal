@@ -1,0 +1,60 @@
+@import url('https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@600;800&display=swap');
+
+:root {
+  --bg-top: #d8f4ff;
+  --bg-mid: #b8e2ff;
+  --bg-bottom: #f7fcff;
+  --frame: #163047;
+  --tile-a: #d5eefc;
+  --tile-b: #c4e7fb;
+
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100%;
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  font-family: 'Nunito', sans-serif;
+  background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 50%, var(--bg-bottom) 100%);
+}
+
+#app {
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  border: 8px solid var(--frame);
+  border-radius: 18px;
+  background:
+    linear-gradient(45deg, var(--tile-a) 25%, transparent 25%) -10px 0 / 20px 20px,
+    linear-gradient(-45deg, var(--tile-a) 25%, transparent 25%) -10px 0 / 20px 20px,
+    linear-gradient(45deg, transparent 75%, var(--tile-b) 75%) -10px 0 / 20px 20px,
+    linear-gradient(-45deg, transparent 75%, var(--tile-b) 75%) -10px 0 / 20px 20px,
+    #dff2ff;
+}
+
+canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: manipulation;
+}
+
+@media (max-width: 768px) {
+  #app {
+    border-width: 4px;
+    border-radius: 0;
+  }
+}
