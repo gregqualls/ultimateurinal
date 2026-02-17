@@ -46,6 +46,8 @@ const SLOT_COLORS = {
 export class UltimateUrinalScene extends Phaser.Scene {
   private static readonly AUDIT_STORAGE_KEY = 'ultimate_urinal_round_audit_v1'
 
+  private readonly isDev = import.meta.env.DEV
+
   private currentRound = 1
 
   private score = 0
@@ -254,71 +256,76 @@ export class UltimateUrinalScene extends Phaser.Scene {
       .setOrigin(0.5)
       .setDepth(41)
 
-    const selectorLabel = this.add
-      .text(panelX, panelY + panelHeight * 0.13, 'Playtest Start Level', {
-        fontFamily: 'Nunito',
-        fontSize: '24px',
-        fontStyle: '800',
-        color: '#bde9ff',
-      })
-      .setOrigin(0.5)
-      .setDepth(41)
+    const overlayItems: Phaser.GameObjects.GameObject[] = [bg, title, intro]
 
-    const levelButtons: Phaser.GameObjects.Container[] = []
-    const selectedLevelText = this.add
-      .text(panelX, panelY + panelHeight * 0.28, `Selected: Level ${this.selectedStartLevel}`, {
-        fontFamily: 'Nunito',
-        fontSize: '20px',
-        fontStyle: '800',
-        color: '#d9f2ff',
-      })
-      .setOrigin(0.5)
-      .setDepth(41)
-
-    const refreshLevelButtonStyles = (): void => {
-      levelButtons.forEach((button, idx) => {
-        const buttonBg = button.list[0]
-        const buttonText = button.list[1]
-        const level = idx + 1
-        const selected = level === this.selectedStartLevel
-        if (buttonBg instanceof Phaser.GameObjects.Rectangle) {
-          buttonBg.setFillStyle(selected ? 0x2cb986 : 0x2f5571)
-          buttonBg.setStrokeStyle(3, selected ? 0xffffff : 0x88c9ea)
-        }
-
-        if (buttonText instanceof Phaser.GameObjects.Text) {
-          buttonText.setColor(selected ? '#ffffff' : '#c6e9ff')
-        }
-      })
-      selectedLevelText.setText(`Selected: Level ${this.selectedStartLevel}`)
-    }
-
-    for (let level = 1; level <= 5; level += 1) {
-      const width = 64
-      const height = 46
-      const x = panelX + (level - 3) * 80
-      const y = panelY + panelHeight * 0.2
-      const levelBox = this.add.rectangle(0, 0, width, height, 0x2f5571).setStrokeStyle(3, 0x88c9ea).setInteractive({ useHandCursor: true })
-      const levelText = this.add
-        .text(0, 0, String(level), {
+    if (this.isDev) {
+      const selectorLabel = this.add
+        .text(panelX, panelY + panelHeight * 0.13, 'Playtest Start Level', {
           fontFamily: 'Nunito',
           fontSize: '24px',
           fontStyle: '800',
-          color: '#c6e9ff',
+          color: '#bde9ff',
         })
         .setOrigin(0.5)
+        .setDepth(41)
 
-      const levelButton = this.add.container(x, y, [levelBox, levelText]).setDepth(41)
-      levelBox.on('pointerdown', () => {
-        this.selectedStartLevel = level
-        refreshLevelButtonStyles()
-      })
-      levelBox.on('pointerover', () => levelButton.setScale(1.06))
-      levelBox.on('pointerout', () => levelButton.setScale(1))
-      levelButtons.push(levelButton)
+      const levelButtons: Phaser.GameObjects.Container[] = []
+      const selectedLevelText = this.add
+        .text(panelX, panelY + panelHeight * 0.28, `Selected: Level ${this.selectedStartLevel}`, {
+          fontFamily: 'Nunito',
+          fontSize: '20px',
+          fontStyle: '800',
+          color: '#d9f2ff',
+        })
+        .setOrigin(0.5)
+        .setDepth(41)
+
+      const refreshLevelButtonStyles = (): void => {
+        levelButtons.forEach((button, idx) => {
+          const buttonBg = button.list[0]
+          const buttonText = button.list[1]
+          const level = idx + 1
+          const selected = level === this.selectedStartLevel
+          if (buttonBg instanceof Phaser.GameObjects.Rectangle) {
+            buttonBg.setFillStyle(selected ? 0x2cb986 : 0x2f5571)
+            buttonBg.setStrokeStyle(3, selected ? 0xffffff : 0x88c9ea)
+          }
+
+          if (buttonText instanceof Phaser.GameObjects.Text) {
+            buttonText.setColor(selected ? '#ffffff' : '#c6e9ff')
+          }
+        })
+        selectedLevelText.setText(`Selected: Level ${this.selectedStartLevel}`)
+      }
+
+      for (let level = 1; level <= 5; level += 1) {
+        const width = 64
+        const height = 46
+        const x = panelX + (level - 3) * 80
+        const y = panelY + panelHeight * 0.2
+        const levelBox = this.add.rectangle(0, 0, width, height, 0x2f5571).setStrokeStyle(3, 0x88c9ea).setInteractive({ useHandCursor: true })
+        const levelText = this.add
+          .text(0, 0, String(level), {
+            fontFamily: 'Nunito',
+            fontSize: '24px',
+            fontStyle: '800',
+            color: '#c6e9ff',
+          })
+          .setOrigin(0.5)
+
+        const levelButton = this.add.container(x, y, [levelBox, levelText]).setDepth(41)
+        levelBox.on('pointerdown', () => {
+          this.selectedStartLevel = level
+          refreshLevelButtonStyles()
+        })
+        levelBox.on('pointerover', () => levelButton.setScale(1.06))
+        levelBox.on('pointerout', () => levelButton.setScale(1))
+        levelButtons.push(levelButton)
+      }
+
+      refreshLevelButtonStyles()
+      overlayItems.push(selectorLabel, ...levelButtons, selectedLevelText)
     }
-
-    refreshLevelButtonStyles()
 
     const startButton = this.createButton('START RUN', 0xf27d36, () => {
       this.startOverlay?.destroy(true)
@@ -328,12 +335,17 @@ export class UltimateUrinalScene extends Phaser.Scene {
       .setDepth(41)
       .setPosition(panelX, panelY + panelHeight * 0.42)
 
+    overlayItems.push(startButton)
+
     this.startOverlay = this.add
-      .container(0, 0, [bg, title, intro, selectorLabel, ...levelButtons, selectedLevelText, startButton])
+      .container(0, 0, overlayItems)
       .setDepth(40)
   }
 
   private startRun(): void {
+    if (!this.isDev) {
+      this.selectedStartLevel = 1
+    }
     this.currentRunId = Date.now()
     this.currentRound = (this.selectedStartLevel - 1) * GAME_CONSTANTS.roundsPerLevel + 1
     this.score = 0
@@ -717,7 +729,7 @@ export class UltimateUrinalScene extends Phaser.Scene {
           `Round reached: ${reachedRound}`,
           `Best score: ${this.stats.bestScore}`,
           `Best round: ${this.stats.highestRound}`,
-          `Audit entries: ${this.roundAuditLog.length}`,
+          ...(this.isDev ? [`Audit entries: ${this.roundAuditLog.length}`] : []),
         ].join('\n'),
         {
           fontFamily: 'Nunito',
@@ -921,6 +933,10 @@ export class UltimateUrinalScene extends Phaser.Scene {
     outcome: 'success' | 'wrong_submission' | 'missed_safe' | 'timeout',
     selectedSnapshot: number[],
   ): void {
+    if (!this.isDev) {
+      return
+    }
+
     if (!this.currentLayout) {
       return
     }
@@ -955,6 +971,12 @@ export class UltimateUrinalScene extends Phaser.Scene {
   }
 
   private loadAuditLog(): void {
+    if (!this.isDev) {
+      this.roundAuditLog = []
+      this.syncAuditLogToWindow()
+      return
+    }
+
     const raw = window.localStorage.getItem(UltimateUrinalScene.AUDIT_STORAGE_KEY)
     if (!raw) {
       this.syncAuditLogToWindow()
@@ -974,12 +996,20 @@ export class UltimateUrinalScene extends Phaser.Scene {
   }
 
   private saveAuditLog(): void {
+    if (!this.isDev) {
+      return
+    }
     window.localStorage.setItem(UltimateUrinalScene.AUDIT_STORAGE_KEY, JSON.stringify(this.roundAuditLog))
   }
 
   private syncAuditLogToWindow(): void {
     const windowWithLog = window as Window & {
       ultimateUrinalAuditLog?: RoundAuditEntry[]
+    }
+
+    if (!this.isDev) {
+      delete windowWithLog.ultimateUrinalAuditLog
+      return
     }
 
     windowWithLog.ultimateUrinalAuditLog = this.roundAuditLog
