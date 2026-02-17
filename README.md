@@ -50,3 +50,7 @@ npm run preview
 - Vite
 - Phaser 3
 - npm
+
+## License
+
+MIT. See `LICENSE`.
